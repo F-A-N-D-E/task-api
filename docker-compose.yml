@@ -1,0 +1,96 @@
+version: "3.8"
+
+services:
+  # === USER SERVICE ===
+  postgres-users:
+    image: postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: users_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./user-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d users_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  user-services:
+    build: ./user-service
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./user-service/.env
+    depends_on:
+      postgres-users:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ./user-service:/app
+
+  # === TASK SERVICE ===
+  postgres-tasks:
+    image: postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: tasks_db
+    volumes:
+      - ./task-service/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d tasks_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  task-service:
+    build: ./task-service
+    ports:
+      - "3002:3002"
+    env_file:
+      - ./task-service/.env
+    volumes:
+      - ./task-service:/app
+    depends_on:
+      postgres-tasks:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  # === NOTIFICATION SERVICE ===
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "3003:3003"
+    env_file:
+      - ./notification-service/.env
+    volumes:
+      - ./notification-service:/app
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  # === RABBITMQ ===
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # === REDIS ===
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"

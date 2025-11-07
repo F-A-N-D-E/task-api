@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Notifications</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        background: #0d1117;
+        color: #c9d1d9;
+        padding: 2rem;
+        max-width: 600px;
+        margin: auto;
+      }
+      #log {
+        border: 1px solid #30363d;
+        background: #161b22;
+        padding: 1rem;
+        border-radius: 8px;
+        min-height: 300px;
+        overflow-y: auto;
+      }
+      .msg {
+        border-bottom: 1px solid #30363d;
+        padding: 0.4rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Notifications</h2>
+    <div id="log"></div>
+
+    <script>
+      const log = document.getElementById("log");
+
+      const ws = new WebSocket("ws://localhost:3003");
+
+      ws.onopen = () => (log.innerHTML += `<div class="msg">Connected</div>`);
+
+      ws.onclose = () => {
+        log.innerHTML += `<div class="msg">Disconnected<div>`;
+      };
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        console.log(data);
+        if (data) {
+          log.innerHTML += `<div class="msg"> 
+            <b>${data.title}</b> <br> 
+            user_id: ${data.user_id} <br>
+            description: <br> ${data.description} <br>
+            status: ${data.status} <br>
+            create_at: ${data.create_at}
+          </div>`;
+        }
+      };
+    </script>
+  </body>
+</html>

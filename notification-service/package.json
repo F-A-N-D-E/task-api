@@ -1,0 +1,22 @@
+{
+    "name": "notification-service",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1",
+        "dev": "nodemon --legacy-watch index.js"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "module",
+    "dependencies": {
+        "amqplib": "^0.10.9",
+        "dotenv": "^17.2.3",
+        "ws": "^8.18.3"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.10"
+    }
+}
